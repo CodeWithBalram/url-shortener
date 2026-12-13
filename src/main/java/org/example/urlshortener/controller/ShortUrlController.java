@@ -3,6 +3,7 @@ package org.example.urlshortener.controller;
 import jakarta.validation.Valid;
 import org.example.urlshortener.dto.request.CreateShortUrlRequest;
 import org.example.urlshortener.dto.response.CreateShortUrlResponse;
+import org.example.urlshortener.dto.response.ShortUrlAnalyticsResponse;
 import org.example.urlshortener.service.ShortUrlService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 
 @RestController
+@RequestMapping("/api/urls")
 public class ShortUrlController
 {
 
@@ -19,7 +21,7 @@ public class ShortUrlController
     {
         this.service=service;
     }
-    @PostMapping("/api/shorten")
+    @PostMapping("/shorten")
     public ResponseEntity<CreateShortUrlResponse>shorten(@Valid@RequestBody CreateShortUrlRequest request)
     {
         CreateShortUrlResponse response=service.createShortUrl(request.originalUrl());
@@ -33,6 +35,11 @@ public class ShortUrlController
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(originalUrl))
                 .build();
+    }
+    @GetMapping("/{code}/analytics")
+    public ShortUrlAnalyticsResponse getAnalytics(@PathVariable String code)
+    {
+        return service.getAnalytics(code);
     }
 
 
